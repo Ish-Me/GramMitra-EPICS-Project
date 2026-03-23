@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gram Mitra: Unified Village Complaint & Service Portal</title>
+    <link rel="stylesheet" href="Style-Frontend.css">
+</head>
+<body>
+
+    <div id="auth-view" class="view-container">
+        <div style="font-size: 4rem; margin-bottom: 10px;">🏛️</div>
+        <h1>Gram Mitra</h1>
+        <p style="margin-bottom: 30px; opacity: 0.9;">Unified Village Complaint & Service Portal</p>
+        
+        <div class="login-card">
+            <h3 style="margin-top:0;">Login as:</h3>
+            <button class="role-btn" onclick="login('user')">
+                <span style="font-size: 1.5rem;">🧑‍🌾</span>
+                <div><strong>Citizen</strong><br><small>Report Issues</small></div>
+            </button>
+            <button class="role-btn" onclick="login('admin')">
+                <span style="font-size: 1.5rem;">👨‍💼</span>
+                <div><strong>Admin</strong><br><small>Manage Village</small></div>
+            </button>
+        </div>
+    </div>
+
+    <div id="user-view" class="view-container hidden">
+        <nav class="sidebar">
+            <div class="brand">🏛️ Citizen Panel</div>
+            <div class="nav-item active">📊 Dashboard</div>
+            <div class="nav-item" onclick="alert('Feature coming soon!')">📝 Profile</div>
+            <div class="nav-item" style="margin-top: auto; color: var(--danger);" onclick="logout()">🚪 Logout</div>
+        </nav>
+        <main class="main-content">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>My Dashboard</h2>
+                <button class="btn btn-primary" onclick="openReportModal()">+ Report Issue</button>
+            </div>
+            
+            <div style="display: flex; gap: 20px; margin-top: 20px;">
+                <div style="background:white; padding:20px; flex:1; border-radius:8px; border-left:4px solid var(--accent); box-shadow: var(--shadow);">
+                    <small>Pending</small>
+                    <div id="user-pending-count" style="font-size:2rem; font-weight:bold;">0</div>
+                </div>
+                <div style="background:white; padding:20px; flex:1; border-radius:8px; border-left:4px solid var(--success); box-shadow: var(--shadow);">
+                    <small>Resolved</small>
+                    <div id="user-resolved-count" style="font-size:2rem; font-weight:bold;">0</div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px;">My Complaints History</h3>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>ID</th><th>Category</th><th>Description</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody id="user-table-body">
+                        </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <div id="admin-view" class="view-container hidden">
+        <nav class="sidebar" style="border-right: 2px solid var(--primary);">
+            <div class="brand">👮 Admin Portal</div>
+            <div class="nav-item active">📋 Complaints List</div>
+            <div class="nav-item" style="margin-top: auto; color: var(--danger);" onclick="logout()">🚪 Logout</div>
+        </nav>
+        <main class="main-content">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>Village Overview</h2>
+                <button class="btn btn-outline" onclick="renderAdminTable()">↻ Refresh</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Citizen</th>
+                            <th>Issue</th>
+                            <th>Department</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-table-body">
+                        </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <div id="report-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                <h3>New Complaint</h3>
+                <span onclick="closeModal('report-modal')" style="cursor:pointer; font-size:1.5rem;">&times;</span>
+            </div>
+            <form onsubmit="submitComplaint(event)">
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="c-category" required>
+                        <option value="" disabled selected>Select the type of issue...</option>
+                        <option value="Water Supply">🚰 Water Supply (Handpump/Well)</option>
+                        <option value="Roads">🛣️ Roads & Infrastructure</option>
+                        <option value="Electricity">⚡ Electricity & Streetlights</option>
+                        <option value="Sanitation">🧹 Sanitation & Garbage</option>
+                        <option value="Agriculture">🌾 Agriculture & Irrigation</option>
+                        <option value="Health">🏥 Health & Hospital</option>
+                        <option value="Education">🏫 Education & School</option>
+                        <option value="Ration/Pension">🍚 Ration & Pension</option>
+                        <option value="Other">❓ Other Issue</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Location (Ward/Landmark)</label>
+                    <input type="text" id="c-location" placeholder="e.g. Near Primary School" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="c-desc" rows="3" placeholder="Describe the problem..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Evidence (Simulated)</label>
+                    <div style="display:flex; gap:10px;">
+                        <span class="media-badge">📷 Image attached</span>
+                        <span class="media-badge">📍 GPS Tagged</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Submit Complaint</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="view-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="text-align: center;">
+            <h3 id="view-title">Complaint #ID</h3>
+            <div style="background:#eee; height:150px; margin:15px 0; display:flex; align-items:center; justify-content:center; color:#888;">
+                [ Mock Image Preview ]
+            </div>
+            <p id="view-desc" style="text-align: left; background: #f9f9f9; padding: 10px; border-radius: 6px;">...</p>
+            <div style="text-align: left; font-size: 0.9rem; color: #555;">
+                <strong>Reported By:</strong> <span id="view-user">Name</span><br>
+                <strong>Location:</strong> <span id="view-loc">Loc</span>
+            </div>
+            <br>
+            <button class="btn btn-outline" onclick="closeModal('view-modal')">Close</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
