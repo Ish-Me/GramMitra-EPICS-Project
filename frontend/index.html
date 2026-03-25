@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Gram Mitra — Village Complaint Portal</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ==============================
+     AUTH VIEW
+     ============================== -->
+<div id="auth-view">
+  <div class="auth-top-bar">
+    <div class="bm">GM</div>
+    <div><div class="bn">Gram Mitra</div><div class="bs">Village Complaint Portal</div></div>
+  </div>
+  <div class="auth-hero">
+    <h1>आपकी आवाज़, हमारी जिम्मेदारी</h1>
+    <p>File &amp; track village complaints easily. Government portal for citizens.</p>
+    <div class="auth-tagline">
+      <span>Unified Village Service Portal</span>
+      <small>Gram Panchayat · Madhya Pradesh</small>
+    </div>
+    <div class="dc dc1"></div><div class="dc dc2"></div>
+  </div>
+  <div class="auth-body">
+    <div class="login-card">
+      <div class="login-card-hdr">
+        <div class="li">🏛️</div>
+        <h2>Welcome Back</h2>
+        <p>Sign in to your account</p>
+      </div>
+      <div class="role-tabs">
+        <button class="role-tab active" id="tab-citizen" onclick="switchTab('citizen')">🧑‍🌾 Citizen</button>
+        <button class="role-tab" id="tab-admin" onclick="switchTab('admin')">👨‍💼 Admin</button>
+      </div>
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="fg">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+        <div class="fg">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Your password" autocomplete="current-password" required>
+        </div>
+        <div class="form-error" id="login-error"></div>
+        <div class="demo-hint" id="demo-hint-citizen"><strong>Citizen:</strong> priya@village.in / <strong>citizen123</strong></div>
+        <div class="demo-hint hidden" id="demo-hint-admin"><strong>Admin:</strong> admin@grampanchayat.in / <strong>admin123</strong></div>
+        <button type="submit" class="btn btn-primary btn-full" id="login-btn">Sign In</button>
+      </form>
+      <div class="login-footer">🔒 Secure Government Portal · Gram Mitra v2.0</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     USER VIEW
+     ============================== -->
+<div id="user-view" class="app-layout hidden">
+
+  <!-- Mobile topbar -->
+  <div class="app-topbar">
+    <button class="menu-btn" onclick="openSidebar('user')">☰</button>
+    <div class="tl">GM</div>
+    <div class="tt" id="u-title">Dashboard</div>
+    <div style="width:38px"></div>
+  </div>
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="user-sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">GM</div>
+      <div><div class="sb-title">Gram Mitra</div><div class="sb-role">Citizen Panel</div></div>
+    </div>
+    <div class="sb-sec">
+      <div class="sb-lbl">MENU</div>
+      <button class="nav-item active" onclick="uSection('dashboard',this,'Dashboard')"><span class="ni">📊</span><span>Dashboard</span></button>
+      <button class="nav-item" onclick="uSection('complaints',this,'My Complaints')"><span class="ni">📂</span><span>My Complaints</span></button>
+      <button class="nav-item" onclick="openReportModal();closeSidebar()"><span class="ni">➕</span><span>New Complaint</span></button>
+      <button class="nav-item" onclick="uSection('profile',this,'My Profile')"><span class="ni">👤</span><span>My Profile</span></button>
+    </div>
+    <div class="user-chip">
+      <div class="uca" id="u-av">P</div>
+      <div style="min-width:0"><div class="ucn" id="u-name">Priya Sharma</div><div class="ucr">Citizen</div></div>
+    </div>
+    <div class="sb-bot">
+      <button class="nav-item logout-item" onclick="logout()"><span class="ni">🚪</span><span>Logout</span></button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main-content">
+    <!-- Dashboard -->
+    <div id="ud">
+      <div class="topbar">
+        <div><h2 class="page-title">My Dashboard</h2><p class="page-sub">Track your submitted complaints</p></div>
+        <button class="btn btn-primary" onclick="openReportModal()">＋ Report Issue</button>
+      </div>
+      <div class="sg sg-3">
+        <div class="stat-card sc-pending"><div class="si">⏳</div><div><div id="u-pend" class="sn">0</div><div class="sl">Pending</div></div></div>
+        <div class="stat-card sc-resolved"><div class="si">✅</div><div><div id="u-resv" class="sn">0</div><div class="sl">Resolved</div></div></div>
+        <div class="stat-card sc-total"><div class="si">📋</div><div><div id="u-tot" class="sn">0</div><div class="sl">Total</div></div></div>
+      </div>
+      <div class="sec-hdr"><h3>Recent Complaints</h3><span class="sec-tag">Last 30 days</span></div>
+      <div class="tc">
+        <div class="tscroll"><table><thead><tr><th>ID</th><th>Category</th><th>Description</th><th>Date</th><th>Status</th></tr></thead><tbody id="u-tbody"></tbody></table></div>
+        <div class="mcards" id="u-mcards"></div>
+      </div>
+    </div>
+
+    <!-- My Complaints -->
+    <div id="uc" class="hidden">
+      <div class="topbar">
+        <div><h2 class="page-title">My Complaints</h2><p class="page-sub">All submitted complaints</p></div>
+        <button class="btn btn-primary" onclick="openReportModal()">＋ New</button>
+      </div>
+      <div class="tc">
+        <div class="tc-toolbar">
+          <span class="tc-count">All Complaints</span>
+          <div class="tc-filters">
+            <span class="fchip active" onclick="filterUser('all',this)">All</span>
+            <span class="fchip" onclick="filterUser('pending',this)">Pending</span>
+            <span class="fchip" onclick="filterUser('resolved',this)">Resolved</span>
+          </div>
+        </div>
+        <div class="tscroll"><table><thead><tr><th>ID</th><th>Category</th><th>Description</th><th>Date</th><th>Status</th></tr></thead><tbody id="uc-tbody"></tbody></table></div>
+        <div class="mcards" id="uc-mcards"></div>
+      </div>
+    </div>
+
+    <!-- Profile -->
+    <div id="uprof" class="hidden">
+      <div class="topbar"><div><h2 class="page-title">My Profile</h2><p class="page-sub">Your information</p></div></div>
+      <div class="tc tc-pad" style="max-width:480px">
+        <div class="prof-card">
+          <div class="prof-av" id="prof-av">P</div>
+          <div><div class="prof-name" id="prof-name">Priya Sharma</div><div class="prof-email" id="prof-email">priya@village.in</div><span class="status resolved" style="margin-top:6px;display:inline-flex">Verified Citizen</span></div>
+        </div>
+        <div class="meta-wrap">
+          <div class="meta-row"><span class="ml">Village</span><span class="mv">Rampur, Block A</span></div>
+          <div class="meta-row"><span class="ml">Ward No.</span><span class="mv">Ward 4</span></div>
+          <div class="meta-row"><span class="ml">Aadhar Status</span><span class="mv">✅ Verified</span></div>
+          <div class="meta-row"><span class="ml">Member Since</span><span class="mv">Jan 2024</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom nav -->
+  <nav class="bnav">
+    <button class="bni active" id="ubn-d" onclick="uSection('dashboard',null,'Dashboard');ubnActive('ubn-d')"><span class="bicon">📊</span><span>Home</span></button>
+    <button class="bni" id="ubn-c" onclick="uSection('complaints',null,'My Complaints');ubnActive('ubn-c')"><span class="bicon">📂</span><span>Complaints</span></button>
+    <button class="bni" id="ubn-p" onclick="uSection('profile',null,'My Profile');ubnActive('ubn-p')"><span class="bicon">👤</span><span>Profile</span></button>
+    <button class="bni" onclick="logout()"><span class="bicon">🚪</span><span>Logout</span></button>
+  </nav>
+  <button class="fab" onclick="openReportModal()">＋</button>
+</div>
+
+<!-- ==============================
+     ADMIN VIEW
+     ============================== -->
+<div id="admin-view" class="app-layout hidden">
+
+  <!-- Mobile topbar -->
+  <div class="app-topbar">
+    <button class="menu-btn" onclick="openSidebar('admin')">☰</button>
+    <div class="tl" style="background:var(--teal)">A</div>
+    <div class="tt" id="a-title">Overview</div>
+    <div style="width:38px"></div>
+  </div>
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="admin-sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo admin">A</div>
+      <div><div class="sb-title">Gram Mitra</div><div class="sb-role">Admin Portal</div></div>
+    </div>
+    <div class="sb-sec">
+      <div class="sb-lbl">MANAGEMENT</div>
+      <button class="nav-item active" onclick="aSection('complaints',this,'Overview')"><span class="ni">📋</span><span>Complaints</span></button>
+      <button class="nav-item" onclick="aSection('analytics',this,'Analytics')"><span class="ni">📈</span><span>Analytics</span></button>
+      <button class="nav-item" onclick="aSection('citizens',this,'Citizens')"><span class="ni">👥</span><span>Citizens</span></button>
+    </div>
+    <div class="user-chip">
+      <div class="uca" style="background:var(--teal)">A</div>
+      <div><div class="ucn">Admin Officer</div><div class="ucr">Gram Panchayat</div></div>
+    </div>
+    <div class="sb-bot">
+      <button class="nav-item logout-item" onclick="logout()"><span class="ni">🚪</span><span>Logout</span></button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main-content">
+    <!-- Complaints -->
+    <div id="ac">
+      <div class="topbar">
+        <div><h2 class="page-title">Village Overview</h2><p class="page-sub">Manage &amp; resolve citizen complaints</p></div>
+        <button class="btn btn-outline" onclick="renderAdmin();showToast('🔄 Refreshed!')">↻ Refresh</button>
+      </div>
+      <div class="sg sg-4" style="margin-bottom:18px">
+        <div class="stat-card sc-pending"><div class="si">⏳</div><div><div id="a-pend" class="sn">0</div><div class="sl">Pending</div></div></div>
+        <div class="stat-card sc-resolved"><div class="si">✅</div><div><div id="a-resv" class="sn">0</div><div class="sl">Resolved</div></div></div>
+        <div class="stat-card sc-primary"><div class="si">📋</div><div><div id="a-tot" class="sn">0</div><div class="sl">Total</div></div></div>
+        <div class="stat-card" style="border:1px solid var(--border)"><div class="si">👥</div><div><div id="a-cit" class="sn">0</div><div class="sl">Citizens</div></div></div>
+      </div>
+      <div class="tc">
+        <div class="tc-toolbar">
+          <span class="tc-count">All Complaints</span>
+          <div class="tc-filters">
+            <span class="fchip active" onclick="filterAdmin('all',this)">All</span>
+            <span class="fchip" onclick="filterAdmin('pending',this)">Pending</span>
+            <span class="fchip" onclick="filterAdmin('resolved',this)">Resolved</span>
+          </div>
+        </div>
+        <div class="tscroll"><table><thead><tr><th>ID</th><th>Citizen</th><th>Issue</th><th>Dept</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead><tbody id="a-tbody"></tbody></table></div>
+        <div class="mcards" id="a-mcards"></div>
+      </div>
+    </div>
+
+    <!-- Analytics -->
+    <div id="aa" class="hidden">
+      <div class="topbar"><div><h2 class="page-title">Analytics</h2><p class="page-sub">Category breakdown</p></div></div>
+      <div class="tc tc-pad" id="a-analytics"></div>
+    </div>
+
+    <!-- Citizens -->
+    <div id="acs" class="hidden">
+      <div class="topbar"><div><h2 class="page-title">Citizens</h2><p class="page-sub">All registered citizens</p></div></div>
+      <div class="tc">
+        <div class="tscroll"><table><thead><tr><th>Name</th><th>Email</th><th>Ward</th><th>Complaints</th><th>Status</th></tr></thead><tbody id="a-cit-tbody"></tbody></table></div>
+        <div class="mcards" id="a-cit-mcards"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom nav -->
+  <nav class="bnav">
+    <button class="bni active" id="abn-c" onclick="aSection('complaints',null,'Overview');abnActive('abn-c')"><span class="bicon">📋</span><span>Complaints</span></button>
+    <button class="bni" id="abn-a" onclick="aSection('analytics',null,'Analytics');abnActive('abn-a')"><span class="bicon">📈</span><span>Analytics</span></button>
+    <button class="bni" id="abn-p" onclick="aSection('citizens',null,'Citizens');abnActive('abn-p')"><span class="bicon">👥</span><span>Citizens</span></button>
+    <button class="bni" onclick="logout()"><span class="bicon">🚪</span><span>Logout</span></button>
+  </nav>
+</div>
+
+<!-- ==============================
+     REPORT MODAL
+     ============================== -->
+<div id="report-modal" class="modal-overlay hidden">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div><h3>New Complaint</h3><p>Fill in the details below</p></div>
+      <button class="modal-close" onclick="closeModal('report-modal')">✕</button>
+    </div>
+    <form onsubmit="submitComplaint(event)">
+      <div class="fg">
+        <label>Category</label>
+        <select id="c-cat" required>
+          <option value="" disabled selected>Select type of issue…</option>
+          <option value="Water Supply">🚰 Water Supply</option>
+          <option value="Roads">🛣️ Roads &amp; Infrastructure</option>
+          <option value="Electricity">⚡ Electricity &amp; Streetlights</option>
+          <option value="Sanitation">🧹 Sanitation &amp; Garbage</option>
+          <option value="Agriculture">🌾 Agriculture &amp; Irrigation</option>
+          <option value="Health">🏥 Health &amp; Hospital</option>
+          <option value="Education">🏫 Education &amp; School</option>
+          <option value="Ration/Pension">🍚 Ration &amp; Pension</option>
+          <option value="Other">❓ Other Issue</option>
+        </select>
+      </div>
+      <div class="fg"><label>Location (Ward / Landmark)</label><input type="text" id="c-loc" placeholder="e.g. Near Primary School, Ward 4" required></div>
+      <div class="fg"><label>Description</label><textarea id="c-desc" rows="4" placeholder="Describe the problem in detail…" required></textarea></div>
+      <div class="fg">
+        <label>Evidence (Simulated)</label>
+        <div class="ev-row"><span class="ev-badge">📷 Image attached</span><span class="ev-badge">📍 GPS Tagged</span></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Submit Complaint</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==============================
+     VIEW DETAIL MODAL
+     ============================== -->
+<div id="view-modal" class="modal-overlay hidden">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div><h3 id="v-title">Complaint Details</h3><p>Full information</p></div>
+      <button class="modal-close" onclick="closeModal('view-modal')">✕</button>
+    </div>
+    <div class="view-img"><span>🖼️ Image Preview</span></div>
+    <div class="view-desc"><p id="v-desc">…</p></div>
+    <div class="meta-wrap">
+      <div class="meta-row"><span class="ml">Reported By</span><span id="v-user" class="mv">—</span></div>
+      <div class="meta-row"><span class="ml">Location</span><span id="v-loc" class="mv">—</span></div>
+      <div class="meta-row"><span class="ml">Category</span><span id="v-cat" class="mv">—</span></div>
+      <div class="meta-row"><span class="ml">Status</span><span id="v-status" class="mv">—</span></div>
+      <div class="meta-row"><span class="ml">Date Filed</span><span id="v-date" class="mv">—</span></div>
+    </div>
+    <button class="btn btn-outline btn-full" onclick="closeModal('view-modal')">Close</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

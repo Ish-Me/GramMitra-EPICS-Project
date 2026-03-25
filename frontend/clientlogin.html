@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citizen Dashboard</title>
+  <link rel="stylesheet" href="client.css" />
+</head>
+<body>
+    <script>
+  // Protect page (only logged in user can access)
+  if (localStorage.getItem("user") !== "citizen") {
+    window.location.href = "login.html";
+  }
+</script>
+  <div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-icon">🏛</span>
+        <h2>Citizen Panel</h2>
+      </div>
+
+      <nav class="menu">
+        <a href="#" class="menu-item active">📊 Dashboard</a>
+        <a href="#" class="menu-item">👤 Profile</a>
+      </nav>
+
+      <button class="logout-btn">🚪 Logout</button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="top-bar">
+        <h1>My Dashboard</h1>
+        <button class="report-btn" onclick="reportIssue()">+ Report Issue</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-container">
+        <div class="stat-card pending">
+          <p>Pending</p>
+          <h2 id="pendingCount">3</h2>
+        </div>
+
+        <div class="stat-card resolved">
+          <p>Resolved</p>
+          <h2 id="resolvedCount">2</h2>
+        </div>
+      </div>
+
+      <!-- Complaint History -->
+      <div class="table-section">
+        <h3>My Complaints History</h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>CATEGORY</th>
+              <th>DESCRIPTION</th>
+              <th>DATE</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="complaintTableBody">
+            <tr>
+              <td>#101</td>
+              <td>Water Supply</td>
+              <td>Handpump handle broken.</td>
+              <td>2023-10-12</td>
+              <td><span class="status pending-badge">PENDING</span></td>
+            </tr>
+            <tr>
+              <td>#102</td>
+              <td>Roads</td>
+              <td>Large pothole causing traffic.</td>
+              <td>2023-10-10</td>
+              <td><span class="status resolved-badge">RESOLVED</span></td>
+            </tr>
+            <tr>
+              <td>#103</td>
+              <td>Agriculture</td>
+              <td>Canal water not reaching fields.</td>
+              <td>2023-10-13</td>
+              <td><span class="status pending-badge">PENDING</span></td>
+            </tr>
+            <tr>
+              <td>#104</td>
+              <td>Health</td>
+              <td>Doctor was absent today.</td>
+              <td>2023-10-13</td>
+              <td><span class="status pending-badge">PENDING</span></td>
+            </tr>
+            <tr>
+              <td>#105</td>
+              <td>Ration/Pension</td>
+              <td>Wheat quota not received.</td>
+              <td>2023-09-25</td>
+              <td><span class="status resolved-badge">RESOLVED</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

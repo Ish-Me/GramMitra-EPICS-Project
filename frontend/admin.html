@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-title">
+          <span class="icon">👨‍💼</span>
+          <h2>Admin Portal</h2>
+        </div>
+
+        <nav class="nav-menu">
+          <a href="#" class="nav-item active">📋 Complaints List</a>
+        </nav>
+      </div>
+
+      <button class="logout-btn" onclick="logoutAdmin()">🚪 Logout</button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="top-header">
+        <h1>Village Overview</h1>
+        <button class="refresh-btn" onclick="refreshTable()">↻ Refresh</button>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>CITIZEN</th>
+              <th>ISSUE</th>
+              <th>DEPARTMENT</th>
+              <th>LOCATION</th>
+              <th>STATUS</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="complaintsBody">
+            <!-- Filled by JS -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
